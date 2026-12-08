@@ -1,8 +1,9 @@
 import { ReactComponent as Icon } from './icon.svg';
 import metadata from './block.json';
-import edit from './edit';
+import edit, { TEMPLATE } from './edit';
 import save from './save';
 import deprecated from './deprecated/';
+import { getBlockTypeTemplateSettings } from '@vk-filter-search/common/inner-blocks-template';
 
 const { name } = metadata;
 
@@ -37,4 +38,7 @@ export const settings = {
 	edit,
 	save,
 	deprecated,
+	// Read through window so that the script does not stop on screens where PHP does not pass the value.
+	// PHP から値が渡されない画面でも JS が止まらないよう、window 経由で読む。
+	...getBlockTypeTemplateSettings( TEMPLATE, window.vk_filter_search_params ),
 };

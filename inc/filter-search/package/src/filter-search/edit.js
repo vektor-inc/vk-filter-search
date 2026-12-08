@@ -5,6 +5,7 @@ import {
 	SearchResultPageSettingPanel,
 	useAriaDescribedByRef,
 } from '@vk-filter-search/common/component';
+import { getInnerBlocksTemplate } from '@vk-filter-search/common/inner-blocks-template';
 
 import { __ } from '@wordpress/i18n';
 import {
@@ -20,6 +21,24 @@ import {
 } from '@wordpress/components';
 import { select } from '@wordpress/data';
 import { useEffect } from '@wordpress/element';
+
+// Child blocks placed first when the block is newly inserted (InnerBlocks for 7.1 or earlier, the settings in index.js for 7.2 or later)
+// 新しく置いたときに最初に並べる子ブロック（7.1 以前は InnerBlocks、7.2 以降は index.js のブロックの設定へ渡す）
+export const TEMPLATE = [
+	[
+		'vk-filter-search/taxonomy-search',
+		{
+			isSelectedTaxonomy: 'category',
+		},
+	],
+	[
+		'vk-filter-search/taxonomy-search',
+		{
+			isSelectedTaxonomy: 'post_tag',
+		},
+	],
+	[ 'vk-filter-search/keyword-search' ],
+];
 
 export default function FilterSearchEdit( props ) {
 	const { attributes, setAttributes, clientId } = props;
@@ -368,21 +387,10 @@ export default function FilterSearchEdit( props ) {
 					<InnerBlocks
 						// allowedBlocks は子ブロックの block.json から parent で指定されている
 						templateLock={ false }
-						template={ [
-							[
-								'vk-filter-search/taxonomy-search',
-								{
-									isSelectedTaxonomy: 'category',
-								},
-							],
-							[
-								'vk-filter-search/taxonomy-search',
-								{
-									isSelectedTaxonomy: 'post_tag',
-								},
-							],
-							[ 'vk-filter-search/keyword-search' ],
-						] }
+						template={ getInnerBlocksTemplate(
+							TEMPLATE,
+							window.vk_filter_search_params
+						) }
 					/>
 				</div>
 				{ hiddenPostTypes }

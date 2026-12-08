@@ -3,9 +3,9 @@ Contributors: vektor-inc,kurudrive,rickaddison7634,naoki0h,mimitips,una9,sysbird
 Donate link:
 Tags: Guternberg, Search
 Requires at least: 6.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.22.2
+Stable tag: 2.22.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,6 +92,11 @@ More languages will be added in the future. If you would like to help with trans
 4. Search Results page
 
 == Changelog ==
+
+= 2.22.3 =
+[ Bug Fix ][ Search Result Title ] Fixed an issue where a JavaScript error appeared in the browser console when opening Settings > VK Blocks.
+[ Bug Fix ][ VK Filter Search / VK Filter Search Pro ] Fixed an issue where a deprecation warning appeared in the browser console when using the search form block in the block editor on WordPress 7.2.
+[ Other ] Updated "Tested up to" to WordPress 7.2.
 
 = 2.22.0 =
 [ New Feature ][ VK Filter Search Pro ] Each condition in the list at the top of the form can now be cleared on the spot, and "Clear all" next to the heading clears every condition at once.

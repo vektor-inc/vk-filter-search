@@ -46,6 +46,23 @@ if ( ! class_exists( 'VK_Filter_Search_Block' ) ) {
 		}
 
 		/**
+		 * Whether the block editor reads the template in the block type settings (registerBlockType()).
+		 * ブロックの設定（registerBlockType() に渡す設定）の template を、エディタが読むバージョンかを判定する.
+		 *
+		 * From WordPress 7.2, the template prop of InnerBlocks is deprecated and the editor reads
+		 * the template in the block type settings instead. The editor of 7.1 or earlier does not read it.
+		 * Beta and RC versions (such as 7.2-beta1) are also treated as 7.2, so the version is compared with '7.2-alpha'.
+		 * WordPress 7.2 から InnerBlocks（子ブロックを置く領域）の template プロップが非推奨になり、
+		 * 代わりにブロックの設定の template を読むようになった。7.1 以前のエディタは設定の template を読まない。
+		 * ベータ版・RC 版（7.2-beta1 など）も 7.2 として扱うため、'7.2-alpha' と比べる.
+		 *
+		 * @return bool True for 7.2 or later (including beta and RC versions). 7.2 以降（ベータ版・RC 版を含む）なら true、7.1 以前なら false.
+		 */
+		public static function is_block_type_template_supported() {
+			return version_compare( get_bloginfo( 'version' ), '7.2-alpha', '>=' );
+		}
+
+		/**
 		 * ブロックに必要なデータを設定
 		 */
 		public static function get_block_data() {
@@ -318,6 +335,9 @@ if ( ! class_exists( 'VK_Filter_Search_Block' ) ) {
 					'isBlockTheme'               => self::is_block_theme(),
 					// 旧版のフォームを検索結果ページ・アーカイブに出す設定を、保存で反映できる権限があるか（説明の出し分けに使う）
 					'canApproveFormDisplay'      => current_user_can( VK_Filter_Search_Form_Display_Settings::APPROVE_CAPABILITY ),
+					// wp_localize_script() turns booleans into strings ("1" / ""); the JS side (common/inner-blocks-template.js) expects these strings.
+					// wp_localize_script() は真偽値を文字列（"1" / ""）にする。JS 側（common/inner-blocks-template.js）はこの文字列を前提にしている.
+					'blockTypeTemplateSupported' => self::is_block_type_template_supported(),
 				)
 			);
 		}
