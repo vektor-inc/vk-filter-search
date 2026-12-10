@@ -5,7 +5,7 @@ Tags: Guternberg, Search
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.22.3
+Stable tag: 2.22.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,6 +92,9 @@ More languages will be added in the future. If you would like to help with trans
 4. Search Results page
 
 == Changelog ==
+
+= 2.22.4 =
+[ Security Fix ] Harden search result title output.
 
 = 2.22.3 =
 [ Bug Fix ][ Search Result Title ] Fixed an issue where a JavaScript error appeared in the browser console when opening Settings > VK Blocks.

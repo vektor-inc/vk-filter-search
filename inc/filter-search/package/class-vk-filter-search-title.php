@@ -480,7 +480,7 @@ if ( ! class_exists( 'VK_Filter_Search_Title' ) ) {
 					// 配列要素がさらに配列や null だと後続の urldecode() で TypeError / 非推奨警告になるため、
 					// スカラー要素のみに絞って文字列化し、空文字要素を除去してから処理する。
 					// Keep only scalar elements (drop nested arrays / objects / null), cast to string,
-					// then remove empty strings so urldecode() never receives a non-string value.
+					// then remove empty strings before building the title.
 					$keyword_array = array_values( array_filter( array_map( 'strval', array_filter( $keyword_value, 'is_scalar' ) ), 'strlen' ) );
 					$operator      = $search_title_args['query_element_or'];
 				} elseif ( strpos( $keyword_value, ' ' ) !== false ) {
@@ -504,7 +504,8 @@ if ( ! class_exists( 'VK_Filter_Search_Title' ) ) {
 				$count = 0;
 				foreach ( $keyword_array as $keyword ) {
 					$search_title .= $search_title_args['query_element_before'];
-					$search_title .= urldecode( $keyword );
+					// Request terms are already decoded. Keep them as plain text.
+					$search_title .= self::escape_shortcode_brackets( esc_html( $keyword ) );
 					$search_title .= $search_title_args['query_element_after'];
 					if ( $count < count( $keyword_array ) - 1 ) {
 						$search_title .= $operator;
@@ -514,6 +515,16 @@ if ( ! class_exists( 'VK_Filter_Search_Title' ) ) {
 				$search_title .= $search_title_args['query_elements_after'];
 			}
 			return $search_title;
+		}
+
+		/**
+		 * Keep bracket characters literal in the rendered title.
+		 *
+		 * @param string $text Title text or sanitized title markup.
+		 * @return string
+		 */
+		private static function escape_shortcode_brackets( $text ) {
+			return str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), $text );
 		}
 
 		/**
@@ -559,7 +570,10 @@ if ( ! class_exists( 'VK_Filter_Search_Title' ) ) {
 			$queries .= self::get_keyword_search_title( $search_title_args );
 
 			// クエリ内容末尾の query_elements_after を削除
-			$queries = rtrim( $queries, $search_title_args['query_elements_after'] );
+			$separator = $search_title_args['query_elements_after'];
+			if ( '' !== $separator && substr( $queries, -strlen( $separator ) ) === $separator ) {
+				$queries = substr( $queries, 0, -strlen( $separator ) );
+			}
 
 			// 検索結果のクエリ関連文字列
 			$search_result_title = self::replace_placeholders( $search_title_args['queries_format'], array( $queries ) );
@@ -574,7 +588,7 @@ if ( ! class_exists( 'VK_Filter_Search_Title' ) ) {
 				),
 			);
 
-			return wp_kses( $search_result_title, $allowed_html );
+			return self::escape_shortcode_brackets( wp_kses( $search_result_title, $allowed_html ) );
 		}
 	}
 	new VK_Filter_Search_Title();
